@@ -4,7 +4,7 @@ A mobile-friendly portfolio for John's work in science education, innovation, pr
 
 ## Edit the GitHub Pages site
 
-Open the live site from **Settings → Pages** in your repository, then choose **Edit portfolio** in the footer. After an account rename, verify the new address in GitHub before entering a token. The editor works on GitHub Pages without another hosting service.
+Open [your editor](https://johnaubreymwaungulu.github.io/edit/) directly or choose **Edit portfolio** in the [portfolio](https://johnaubreymwaungulu.github.io/) footer. After an account rename, verify the new address in GitHub before entering a token. The editor works on GitHub Pages without another hosting service.
 
 1. Follow the link to create a fine-grained personal access token in the GitHub account that owns this repository. Choose a short expiry. The link suggests seven days.
 2. Select **Only select repositories** and choose **johnaubreymwaungulu.github.io** alone. Give **Contents** read and write access. Leave all other permissions at the defaults.
@@ -43,7 +43,7 @@ To check the site locally, run `npm run build` and serve the generated `docs` fo
 
 ## Updating the GitHub editor code
 
-The editor supports the account change from `johnaubrey1010` to `johnaubreymwaungulu`. It chooses between those accounts using the exact HTTPS Pages origin. The matching repository becomes a root site under the new login. The repository name in `editor/github-site.mjs` sets the GitHub API destination and the Pages path. The owner ID and repository ID protect publishing if a name is reused. After a rename, check the Pages address in GitHub, update the repository name and rebuild.
+The editor accepts only the HTTPS Pages origin for `johnaubreymwaungulu`. The repository name in `editor/github-site.mjs` sets the GitHub API destination and the Pages path. The owner ID and repository ID protect publishing if a name is reused. After a rename, check the Pages address in GitHub, update the repository name and rebuild.
 
 The **portfolio-app** branch contains the editable source and tests. **main** holds the deployed GitHub Pages site. After the initial deployment, the current content on **main** is authoritative. The application branch contains the original seed data.
 

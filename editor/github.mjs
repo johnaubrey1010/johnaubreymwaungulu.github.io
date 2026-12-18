@@ -1,4 +1,4 @@
-import { editorPath, origin, owner, repo, siteRoot } from "./github-site.mjs";
+import { editorPath, origin, repo, siteRoot } from "./github-site.mjs";
 import { createGithubClient } from "./github-api.mjs";
 import { githubEditor } from "./github-publish.mjs";
 import { startEditor } from "./ui.mjs";
@@ -60,10 +60,6 @@ async function open(event) {
 if (location.origin === origin && location.pathname === editorPath + "index.html" && window.top === window) {
   location.replace(editorPath);
 } else if (location.origin === origin && location.pathname === editorPath && window.top === window) {
-  byId("github-owner").textContent = owner;
-  const setup = new URL(byId("token-setup").href);
-  setup.searchParams.set("target_name", owner);
-  byId("token-setup").href = setup.href;
   form.addEventListener("submit", open);
   enable(true);
   window.addEventListener("pagehide", () => {

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { createGithubClient } from "../editor/github-api.mjs";
 
-const repo = "johnaubrey1010/johnaubreymwaungulu.github.io";
+const repo = "johnaubreymwaungulu/johnaubreymwaungulu.github.io";
 const origin = "https://api.github.com";
 const git = "/repos/" + repo + "/git/";
 const id = 159120203;
@@ -119,7 +119,7 @@ test("Owner reads a pinned revision and publishes only changed files in one fast
   assert.ok(tree.body.tree.every(x => x.mode === "100644" && x.type === "blob"));
   assert.deepEqual(commit.body.parents, [state.initial]);
   assert.deepEqual(commit.body.committer, commit.body.author);
-  assert.equal(commit.body.author.email, "159120203+johnaubrey1010@users.noreply.github.com");
+  assert.equal(commit.body.author.email, "159120203+johnaubreymwaungulu@users.noreply.github.com");
   assert.deepEqual(update.body, {sha:result, force:false});
   assert.ok(client.hasFile(jpg));
   assert.deepEqual(await client.readFile(jpg), files.get(jpg));

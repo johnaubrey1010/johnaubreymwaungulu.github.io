@@ -6,7 +6,7 @@ import { cvPath, githubPage, githubPreview } from "../editor/github-page.mjs";
 import { githubEditor } from "../editor/github-publish.mjs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
-const siteRoot = "/johnaubreymwaungulu.github.io/";
+const siteRoot = "/";
 const template = read("editor/page.html").toString();
 const initial = JSON.parse(read("docs/edit/content.json"));
 const pathFor = id => "photos/" + id + ".webp";
@@ -46,7 +46,7 @@ test("The public page links to the gated GitHub editor and matches the built sit
 });
 
 test("Editor navigation and assets stay under the renamed GitHub project path", () => {
-  const home = "https://johnaubrey1010.github.io" + siteRoot;
+  const home = "https://johnaubreymwaungulu.github.io" + siteRoot;
   const url = home + "edit/";
   const {document} = new JSDOM(read("docs/edit/index.html").toString(), {url}).window;
   assert.equal(document.querySelector("#site").href,home);
@@ -105,15 +105,16 @@ test("Invalid, missing and changed photo bytes and invalid PDFs do not reach Git
   assert.equal(calls.length,0);
 });
 
-test("The editor follows the account rename only on the approved Pages origins and paths", () => {
+test("The editor accepts only the current account site and rejects its previous address", () => {
   const oldLogin = "johnaubrey1010";
   const newLogin = "johnaubreymwaungulu";
   const oldHome = "https://" + oldLogin + ".github.io/" + newLogin + ".github.io/";
   const newHome = "https://" + newLogin + ".github.io/";
   const gate = read("docs/edit/index.html").toString();
   const script = read("docs/edit/editor.js").toString();
+  assert.ok(!gate.includes(oldLogin) && !script.includes(oldLogin));
   for (const [url,login] of [
-    [oldHome + "edit/",oldLogin],
+    [oldHome + "edit/",null],
     [newHome + "edit/",newLogin],
     [newHome + "edit/?owner=unknown",newLogin],
     [newHome + "different/edit/",null],
@@ -128,7 +129,7 @@ test("The editor follows the account rename only on the approved Pages origins a
       if (login) {
         assert.equal(find("github-owner").textContent,login);
         assert.equal(new URL(find("token-setup").href).searchParams.get("target_name"),login);
-        assert.equal(find("site").href,login === newLogin ? newHome : oldHome);
+        assert.equal(find("site").href,newHome);
       }
     } finally {
       window.close();
