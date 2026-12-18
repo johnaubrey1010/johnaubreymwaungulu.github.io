@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-MW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#ffffff">
+  <title>{{full}} | {{role}}</title>
+  <meta name="description" content="{{full}}. {{lead}}">
+  <meta property="og:title" content="{{full}}">
+  <meta property="og:description" content="{{role}}. {{lead}}">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="portfolio.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 7 5.4a2.4 2.4 0 0 0 3 0l7-5.4"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/></symbol>
+    <symbol id="tiles" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3.5 15v3a2.5 2.5 0 0 0 2.5 2.5h12a2.5 2.5 0 0 0 2.5-2.5v-3"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.45 2H3.54A1.52 1.52 0 0 0 2 3.5v17a1.52 1.52 0 0 0 1.54 1.5h16.91A1.52 1.52 0 0 0 22 20.5v-17A1.52 1.52 0 0 0 20.45 2ZM8 19H5V9.5h3ZM6.5 8.18A1.74 1.74 0 1 1 6.5 4.7a1.74 1.74 0 0 1 0 3.48ZM19 19h-3v-4.63c0-1.1-.02-2.52-1.54-2.52-1.54 0-1.77 1.2-1.77 2.44V19H9.74V9.5h2.84v1.3h.04a3.1 3.1 0 0 1 2.8-1.53c3 0 3.58 1.97 3.58 4.55Z"/></symbol>
+  </svg>
+  <a class="skip" href="#home">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap header-row">
+      <a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="41" height="41">{{brand}}</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#home" aria-current="location">Home</a>
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="button contact-link" href="#contact"><svg aria-hidden="true"><use href="#mail"/></svg>Get in touch</a>
+      <button class="menu-toggle icon-button" aria-label="Menu" aria-controls="navigation" aria-expanded="false" hidden>
+        <svg aria-hidden="true"><use href="#menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero{{heroClass}}" id="home" aria-labelledby="name" tabindex="-1">
+      {{defaultHero}}
+      <div class="wrap">
+        <div class="intro">
+          <p class="location"><svg aria-hidden="true"><use href="#pin"/></svg>{{location}}</p>
+          <h1 id="name">{{given}}<br>{{family}}<span>.</span></h1>
+          <p class="role">{{role}}</p>
+          <p class="lead">{{lead}}</p>
+          <div class="actions">
+            <a class="button" href="#work"><svg aria-hidden="true"><use href="#tiles"/></svg>View my work</a>
+            <a class="button outline" href="john-aubrey-mwaungulu-cv.pdf" download><svg aria-hidden="true"><use href="#download"/></svg>Download CV</a>
+          </div>
+        </div>
+        {{portrait}}
+      </div>
+      {{profileGallery}}
+    </section>
+
+    <section id="work" class="wrap block" aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">Selected work</h2>
+        <div class="filters" role="group" aria-label="Filter work" hidden>
+          <button aria-pressed="true" data-filter="all">All</button>
+          {{filters}}
+        </div>
+      </div>
+      <p id="filter-status" class="sr-only" role="status"></p>
+      <div class="projects">{{projects}}</div>
+      {{highlights}}
+    </section>
+
+    <section id="experience" class="tinted" aria-labelledby="experience-title">
+      <div class="wrap block split">
+        <div>
+          <h2 id="experience-title">Experience</h2>
+          <p class="section-note">{{experienceIntro}}</p>
+          {{metrics}}
+          <a class="text-link" href="john-aubrey-mwaungulu-cv.pdf">View CV (PDF)</a>
+          {{experienceGallery}}
+        </div>
+        <div class="timeline">{{roles}}</div>
+      </div>
+    </section>
+
+    <section id="about" class="wrap block split" aria-labelledby="about-title">
+      <div>
+        <h2 id="about-title">About me</h2>
+        <p class="section-note">{{aboutIntro}}</p>
+        {{aboutGallery}}
+      </div>
+      <div class="bio">
+        <p>{{bio}}</p>
+        <dl>{{about}}</dl>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap block split">
+        <div>
+          <h2 id="contact-title">Get in touch</h2>
+          <p class="section-note">{{contactIntro}}</p>
+          {{contactGallery}}
+        </div>
+        <div class="channels">
+          <a class="address" href="mailto:{{email}}">{{email}}</a>
+          <div class="actions">
+            <button class="button" id="copy-email" hidden><svg aria-hidden="true"><use href="#copy"/></svg>Copy email</button>
+            {{linkedin}}
+          </div>
+          <p id="copy-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>© {{full}}</span>
+      {{photoCredit}}
+      <a href="#home">Back to top</a>
+      {{editorLink}}
+    </div>
+  </footer>
+  <dialog aria-labelledby="project-title" id="project-dialog">
+    <button class="icon-button close" aria-label="Close project" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="dialog-body">
+      <p class="eyebrow"></p>
+      <h2 id="project-title"></h2>
+      <div class="description"></div>
+    </div>
+  </dialog>
+</body>
+</html>

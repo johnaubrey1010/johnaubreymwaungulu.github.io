@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.netlify/
+node_modules/
+__pycache__/
+*.zip
+.DS_Store
+dist/
+public/
+docs/

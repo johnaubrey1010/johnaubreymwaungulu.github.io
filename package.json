@@ -1,0 +1,21 @@
+{
+  "name": "john-aubrey-portfolio",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test editor/content.test.mjs tests/*.test.mjs && cd tests && node check.mjs && node ui-check.mjs && node photo-check.mjs && node integration.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.13",
+    "@netlify/identity": "2.0.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

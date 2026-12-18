@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-MW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Portfolio editor</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/editor.css">
+  <script defer src="/login.js"></script>
+  <script defer src="/editor.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <div class="identity"><img src="/assets/mark.svg" width="36" height="36" alt="">Portfolio editor</div>
+      <a id="site" href="/" target="_blank" rel="noopener">View site</a>
+      <a id="logout" href="/" target="_top">Sign out</a>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Edit your portfolio</h1>
+    <p id="explain">Preview your changes before you share them.</p>
+    <div id="feedback" role="status" aria-live="polite" tabindex="-1">Loading your information…</div>
+    <button type="button" id="reload" hidden>Reload editor</button>
+    <div id="workspace" hidden>
+      <aside><nav aria-label="Edit section">
+        <button type="button" data-section="profile" aria-current="page">Profile</button>
+        <button type="button" data-section="projects">Selected work</button>
+        <button type="button" data-section="highlights">Highlights</button>
+        <button type="button" data-section="experience">Experience</button>
+        <button type="button" data-section="about">About me</button>
+        <button type="button" data-section="contact">Contact</button>
+        <button type="button" data-section="cv">Downloadable CV</button>
+      </nav>
+      <div class="tools">
+        <button id="backup" type="button">Export a copy</button>
+        <button id="import" type="button">Import a copy</button>
+        <input id="restore" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="discard">Discard changes</button>
+      </div></aside>
+      <form novalidate>
+        <div id="fields"></div>
+        <section id="cv" hidden>
+          <h2>Downloadable CV</h2>
+          <p>Editing the page leaves your PDF unchanged. Upload a revised CV here to replace it on both download links.</p>
+          <a class="file" id="current-cv" href="/john-aubrey-mwaungulu-cv.pdf" target="_blank" rel="noopener">View current CV</a>
+          <label for="replacement">Choose a PDF up to 3 MB</label>
+          <input type="file" id="replacement" accept="application/pdf,.pdf">
+          <p>Only include details you want to share publicly. Check for private addresses, phone numbers and referee information.</p>
+          <p id="file-status" role="status"></p>
+          <button type="button" id="cancel-file" hidden>Keep the current CV</button>
+        </section>
+      </form>
+    </div>
+  </main>
+  <div class="bar" hidden>
+    <div class="shell">
+      <span id="state" role="status"></span>
+      <button id="preview" type="button">Preview</button>
+      <button id="apply" class="primary" type="button">Save changes</button>
+    </div>
+  </div>
+  <dialog id="viewer" aria-labelledby="preview-title">
+    <div class="dialog-top">
+      <h2 id="preview-title">Portfolio preview</h2>
+      <button type="button" id="close">Back to editing</button>
+    </div>
+    <iframe title="Preview of your portfolio" sandbox="allow-scripts allow-downloads allow-popups"></iframe>
+  </dialog>
+</body>
+</html>

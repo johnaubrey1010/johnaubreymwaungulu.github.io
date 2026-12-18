@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+import {makeForms} from '../editor/fields.mjs';
+import {validate} from '../editor/schema.mjs';
+const dom = new JSDOM('<form><div id="fields"></div></form>');
+const {window}=dom;
+Object.assign(globalThis,{window,document:window.document,Option:window.Option});
+const $=sel=>document.querySelector(sel);
+const original=JSON.parse(readFileSync('../editor/content.json','utf8'));
+let content=structuredClone(original);
+let calls=0;
+makeForms($('#fields'),content,()=>{calls++},{src:id=>'/photos/'+id});
+const photos = [...document.querySelectorAll('#about .photo-card img')];
+assert.deepEqual(photos.map(img=>img.getAttribute('src')), original.about.photos.map(p=>'/photos/'+p.id));
+assert.deepEqual(photos.map(img=>img.alt),original.about.photos.map(p=>p.alt));
+assert.equal(calls,0);
+assert.deepEqual(content,original);
+assert.deepEqual(validate(content),original);
+assert.equal(document.querySelectorAll('#fields section').length,6);
+assert.equal(document.querySelectorAll('#fields details').length,17);
+assert.ok($('form').checkValidity());
+let fields=0;
+for(const [key,val] of Object.entries(content)){
+ const records=Array.isArray(val)?val:[val];
+ for(const [i,item] of records.entries()){
+  for(const [name,value] of Object.entries(item)){
+    if(name==='photos') continue;
+    ++fields;
+    const field=$('[name="'+key+'.'+(Array.isArray(val)?(i+'.'):'')+name+'"]');
+    assert.ok(field);
+    assert.equal(field.value,value);
+    assert.equal(field.labels.length,1);
+  }
+ }
+}
+const update=(name,value)=>{
+ const field=$('[name="'+name+'"]');
+ field.value=value;
+ field.dispatchEvent(new window.Event(field.tagName==='SELECT'?'change':'input',{bubbles:true}));
+};
+assert.equal(document.querySelectorAll('input[name], textarea[name], select[name]').length,fields);
+update('contact.linkedin','http://evil.example');
+assert.ok(!$('form').checkValidity());
+update('contact.linkedin','');
+assert.ok($('form').checkValidity());
+update('projects.0.linkType','none');
+assert.equal(content.projects[0].linkText,'');
+assert.equal(content.projects[0].url,'');
+assert.equal($('[name="projects.0.url"]').disabled,true);
+assert.equal($('[name="projects.0.url"]').parentElement.hidden,true);
+assert.deepEqual(validate(content),content);
+update('projects.0.linkType','url');
+assert.equal(content.projects[0].url,original.projects[0].url);
+assert.equal(content.projects[0].linkText,original.projects[0].linkText);
+assert.ok($('form').checkValidity());
+update('projects.0.title','<img src="x">');
+assert.equal($('#projects summary').textContent,'<img src="x">');
+assert.equal($('#projects img'),null);
+$('#projects button.entry-add').click();
+assert.equal(content.projects.length,7);
+assert.ok(!$('form').checkValidity());
+assert.ok($('#projects details:last-child').open);
+assert.equal(document.activeElement,$('[name="projects.6.title"]'));
+for(const [key,value] of Object.entries(original.projects[4]))update('projects.6.'+key,value);
+assert.ok($('form').checkValidity());
+assert.deepEqual(validate(content),content);
+$('#projects details:last-child .entry-actions button').click();
+assert.equal(content.projects[5].title,original.projects[4].title);
+assert.equal($('[name="projects.5.title"]').value,original.projects[4].title);
+window.confirm=()=>false;
+$('#projects .entry-remove').click();
+assert.equal(content.projects.length,7);
+window.confirm=()=>true;
+$('#projects .entry-remove').click();
+assert.equal(content.projects.length,6);
+assert.ok($('form').checkValidity());
+assert.deepEqual(validate(content),content);
+while(content.roles.length>1) $('#experience .entry-group:last-child .entry-remove').click();
+assert.equal($('#experience .entry-group:last-child .entry-remove').disabled,true);
+while(content.highlights.length) $('#highlights .entry-remove').click();
+assert.equal($('#highlights .entry-add').disabled,false);
+assert.deepEqual(validate(content),content);
+assert.equal($('#highlights .entry-add'),document.activeElement);
+console.log({fields,sections:6,calls});
