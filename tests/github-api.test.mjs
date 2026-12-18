@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { createGithubClient } from "../editor/github-api.mjs";
 
-const repo = "johnaubrey1010/johnaubrey1010.github.io";
+const repo = "johnaubrey1010/johnaubreymwaungulu.github.io";
 const origin = "https://api.github.com";
 const git = "/repos/" + repo + "/git/";
 const id = 159120203;
@@ -37,7 +37,7 @@ function fixture() {
   commits.set(initial, root);
   const state = {
     requests, initial, root, head: initial, user: {id},
-    project: { owner: {id}, permissions: {push: true}, full_name: repo },
+    project: { id:1501804461, owner: {id}, permissions: {push: true}, full_name: repo },
   };
 
   async function transport(url, options) {
@@ -138,6 +138,7 @@ test("Rejects wrong identities, repositories, permissions and uninitialised writ
   for (const mutate of [
     s => s.user.id++,
     s => s.project.owner.id++,
+    s => s.project.id++,
     s => s.project.full_name = "other/repository",
     s => s.project.permissions.push = false,
   ]) {

@@ -1,10 +1,9 @@
 // All network paths are built here. A signed-in user cannot choose another
 // account, repository, branch or API host through editable portfolio content.
-const ownerId = 159120203;
-const repo = "johnaubrey1010/johnaubrey1010.github.io";
+import { owner, ownerId, repo, repositoryId } from "./github-site.mjs";
 const repoPath = "/repos/" + repo;
 // The server's implicit commit identity may contain a private account email.
-const identity = { name: "John Aubrey Mwaungulu", email: "159120203+johnaubrey1010@users.noreply.github.com" };
+const identity = { name: "John Aubrey Mwaungulu", email: ownerId + "+" + owner + "@users.noreply.github.com" };
 const contentPath = "edit/content.json";
 const cvPath = "john-aubrey-mwaungulu-cv.pdf";
 const photoPath = /^photos\/[a-f0-9]{64}\.(?:webp|jpg)$/;
@@ -96,7 +95,8 @@ export function createGithubClient(token, fetchImpl = globalThis.fetch.bind(glob
     const user = await request("/user");
     if (user?.id !== ownerId) throw Error("Only the portfolio owner can edit this site.");
     const project = await request(repoPath);
-    if (project?.owner?.id !== ownerId || project.full_name !== repo || !project.permissions?.push) {
+    if (project?.id !== repositoryId || project.owner?.id !== ownerId ||
+        project.full_name !== repo || !project.permissions?.push) {
       throw Error("Use the owner’s account with write access to the portfolio repository.");
     }
 

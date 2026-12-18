@@ -1,3 +1,4 @@
+import { editorPath, origin, repo, siteRoot } from "./github-site.mjs";
 import { createGithubClient } from "./github-api.mjs";
 import { githubEditor } from "./github-publish.mjs";
 import { startEditor } from "./ui.mjs";
@@ -9,7 +10,6 @@ const form = byId("connect");
 const token = byId("token");
 const submit = form.querySelector("button");
 const status = byId("connection-status");
-const origin = "https://johnaubrey1010.github.io";
 
 // A personal Pages origin can be shared by project sites. Keep the editor at
 // the canonical path, out of embedded frames, with no credentials on disk.
@@ -24,10 +24,10 @@ function message(text, error = false) {
 let cvUrl;
 function published(commit, cv) {
   const deployment = byId("deployment");
-  deployment.href = "https://github.com/johnaubrey1010/johnaubrey1010.github.io/actions?query=branch%3Amain";
+  deployment.href = "https://github.com/" + repo + "/actions?query=branch%3Amain";
   deployment.textContent = "Check GitHub deployment";
   deployment.hidden = false;
-  byId("site").href = "/?v=" + commit.slice(0, 12);
+  byId("site").href = siteRoot + "?v=" + commit.slice(0, 12);
   if (cv) {
     if (cvUrl) URL.revokeObjectURL(cvUrl);
     cvUrl = URL.createObjectURL(new Blob([cv], {type:"application/pdf"}));
@@ -57,9 +57,9 @@ async function open(event) {
   }
 }
 
-if (location.origin === origin && location.pathname === "/edit/index.html" && window.top === window) {
-  location.replace("/edit/");
-} else if (location.origin === origin && location.pathname === "/edit/" && window.top === window) {
+if (location.origin === origin && location.pathname === editorPath + "index.html" && window.top === window) {
+  location.replace(editorPath);
+} else if (location.origin === origin && location.pathname === editorPath && window.top === window) {
   form.addEventListener("submit", open);
   enable(true);
   window.addEventListener("pagehide", () => {
@@ -70,5 +70,5 @@ if (location.origin === origin && location.pathname === "/edit/index.html" && wi
     if (event.persisted) location.reload();
   });
 } else {
-  message("Open the editor directly at johnaubrey1010.github.io/edit/.", true);
+  message("Open the editor directly at " + origin + editorPath + ".", true);
 }

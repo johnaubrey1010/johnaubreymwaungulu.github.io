@@ -1,3 +1,4 @@
+import { siteRoot } from "./github-site.mjs";
 import { cvPath, githubPage, githubPreview } from "./github-page.mjs";
 import { validate } from "./schema.mjs";
 import { photoHash, photoIds, maxPhotoBytes } from "./photos.mjs";
@@ -28,7 +29,7 @@ export function githubEditor(client, template, initialContent, onPublish) {
     load:async () => initialContent,
     readCV:() => client.readFile(cvPath),
     media:{
-      path:id => recent.get(id) || "/" + existing(id),
+      path:id => recent.get(id) || siteRoot + existing(id),
       async readPhoto(id) {
         const path = existing(id);
         const bytes = await client.readFile(path);

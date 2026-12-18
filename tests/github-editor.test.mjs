@@ -6,6 +6,7 @@ import { cvPath, githubPage, githubPreview } from "../editor/github-page.mjs";
 import { githubEditor } from "../editor/github-publish.mjs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
+const siteRoot = "/johnaubreymwaungulu.github.io/";
 const template = read("editor/page.html").toString();
 const initial = JSON.parse(read("docs/edit/content.json"));
 const pathFor = id => "photos/" + id + ".webp";
@@ -30,7 +31,7 @@ function fixture() {
 test("The public page links to the gated GitHub editor and matches the built site", () => {
   const html = githubPage(template,initial,pathFor);
   assert.equal(read("docs/index.html").toString(), html);
-  assert.match(html, /href="\/edit\/"/);
+  assert.ok(html.includes('href="edit/"'));
   const { document } = new JSDOM(read("docs/edit/index.html").toString()).window;
   const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
   assert.match(policy, /connect-src https:\/\/api\.github\.com;/);
@@ -44,15 +45,32 @@ test("The public page links to the gated GitHub editor and matches the built sit
   assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|github_pat_[a-zA-Z0-9_]{16}/);
 });
 
+test("Editor navigation and assets stay under the renamed GitHub project path", () => {
+  const home = "https://johnaubrey1010.github.io" + siteRoot;
+  const url = home + "edit/";
+  const {document} = new JSDOM(read("docs/edit/index.html").toString(), {url}).window;
+  assert.equal(document.querySelector("#site").href,home);
+  assert.equal(document.querySelector("#logout").href,url);
+  assert.equal(document.querySelector("#current-cv").href,home + cvPath);
+  assert.equal(document.querySelector("script").src.split("?")[0],url + "editor.js");
+  assert.equal(document.querySelector("link[rel=stylesheet]").href.split("?")[0],url + "editor.css");
+  assert.equal(document.querySelector("img").src,home + "assets/mark.svg");
+  assert.match(document.querySelector(".guide").textContent,/johnaubreymwaungulu\.github\.io/);
+  const {adapter} = fixture();
+  const {document:preview} = new JSDOM(adapter.preview(initial, "", adapter.media.path, ""), {url}).window;
+  assert.equal(preview.querySelector("a[download]").href,home + cvPath);
+  assert.equal(preview.querySelector(".work-gallery img").src,home + pathFor(initial.about.photos[0].id));
+});
+
 test("Preview resolves site styles, photos and a replacement PDF from the nested editor", () => {
-  const html = githubPreview(template, initial, "blob:temporary", id=>"/"+pathFor(id));
+  const html = githubPreview(template, initial, "blob:temporary", id=>siteRoot+pathFor(id));
   const {document} = new JSDOM(html).window;
-  assert.equal(document.querySelector("script").getAttribute("src"), "/portfolio.js");
-  assert.equal(document.querySelector("link[rel=stylesheet]").getAttribute("href"), "/styles.css");
+  assert.equal(document.querySelector("script").getAttribute("src"), siteRoot + "portfolio.js");
+  assert.equal(document.querySelector("link[rel=stylesheet]").getAttribute("href"), siteRoot + "styles.css");
   assert.equal(document.querySelectorAll('a[href="blob:temporary"]').length, 2);
-  assert.ok([...document.querySelectorAll("img")].every(el=>el.getAttribute("src").startsWith("/")));
+  assert.ok([...document.querySelectorAll("img")].every(el=>el.getAttribute("src").startsWith(siteRoot)));
   assert.equal(document.querySelectorAll('a[download="' + cvPath + '"]').length,2);
-  assert.equal(document.querySelector('[href="/edit/"]'),null);
+  assert.equal(document.querySelector('[href="edit/"]'),null);
 });
 
 test("A single publication includes long escaped text, CV and referenced photos only", async () => {

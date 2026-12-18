@@ -1,3 +1,4 @@
+import { owner, repository } from "../editor/github-site.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
@@ -20,17 +21,19 @@ export async function buildGithub({ shared, template, content, editorHTML, edito
     ...shared, entryPoints:["editor/github.mjs"], format:"iife", write:false, minify:true,
   });
   const js = outputFiles[0].text;
-  const css = editorCSS + "\n" + read("editor/github.css");
-  const gate = read("editor/github-gate.html");
+  const css = (editorCSS + "\n" + read("editor/github.css")).replaceAll('url("/assets/', 'url("../assets/');
+  const gate = read("editor/github-gate.html").replaceAll("{{owner}}", owner).replaceAll("{{repository}}", repository);
 
   const html = editorHTML
     .replace('<meta charset="utf-8">', `<meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="${policy}">
   <meta name="referrer" content="no-referrer">`)
-    .replace('href="/editor.css"', `href="/edit/editor.css?v=${revision(css)}"`)
+    .replace('href="/editor.css"', `href="editor.css?v=${revision(css)}"`)
     .replace('  <script defer src="/login.js"></script>\n', "")
-    .replace('src="/editor.js"', `src="/edit/editor.js?v=${revision(js)}"`)
-    .replace('<a id="logout" href="/" target="_top">Sign out</a>', '<a id="logout" hidden href="/edit/">Sign out</a>')
+    .replace('src="/editor.js"', `src="editor.js?v=${revision(js)}"`)
+    .replace('<a id="logout" href="/" target="_top">Sign out</a>', '<a id="logout" hidden href="./">Sign out</a>')
+    .replaceAll('href="/', 'href="../')
+    .replaceAll('src="/', 'src="../')
     .replace('  <main class="shell">', gate + '  <main class="shell" id="editing" hidden>')
     .replaceAll('<h1>Edit your portfolio', '<h1 tabindex="-1">Edit your portfolio')
     .replace('    <div id="feedback"', '    <a id="deployment" hidden target="_blank" rel="noopener noreferrer"></a>\n    <div id="feedback"');
