@@ -4,12 +4,12 @@ A mobile-friendly portfolio for John's work in science education, innovation, pr
 
 ## Edit the GitHub Pages site
 
-Open [the editor](https://johnaubrey1010.github.io/johnaubreymwaungulu.github.io/edit/) or choose **Edit portfolio** in the footer. The editor works on GitHub Pages without another hosting service.
+Open the live site from **Settings → Pages** in your repository, then choose **Edit portfolio** in the footer. After an account rename, verify the new address in GitHub before entering a token. The editor works on GitHub Pages without another hosting service.
 
-1. Follow the link to create a fine-grained personal access token on GitHub as **johnaubrey1010**. Choose a short expiry. The link suggests seven days.
+1. Follow the link to create a fine-grained personal access token in the GitHub account that owns this repository. Choose a short expiry. The link suggests seven days.
 2. Select **Only select repositories** and choose **johnaubreymwaungulu.github.io** alone. Give **Contents** read and write access. Leave all other permissions at the defaults.
 3. Paste the token only on the HTTPS editor page above. Select **Open editor**. Keep the token private. Never send it through chat or add it to your portfolio, a backup, a commit or a URL.
-4. Edit the sections, review the preview, then choose **Publish changes**. The changes go to the public repository and GitHub Pages rebuilds. Allow up to ten minutes for the public page to refresh. Check the [deployment status](https://github.com/johnaubrey1010/johnaubreymwaungulu.github.io/actions) if needed.
+4. Edit the sections, review the preview, then choose **Publish changes**. The changes go to the public repository and GitHub Pages rebuilds. Allow up to ten minutes for the public page to refresh. Check the deployment status in the repository’s **Actions** tab if needed.
 5. Choose **Sign out** when finished. A reload also requires entering the token again. Revoke an unused or exposed token in [GitHub settings](https://github.com/settings/personal-access-tokens). Use a trusted device and decline browser prompts to save the token.
 
 GitHub hosts a public sign-in page. The editor sends the token directly to GitHub over HTTPS and keeps it in memory. It checks the owner ID and repository before opening the workspace. GitHub enforces write permissions. Anyone with a copy of your token could change the repository, including its code. Review repository collaborators and other sites on the same GitHub Pages origin before granting access.
@@ -39,11 +39,11 @@ The editor has no field word limits. Safety limits include a 5 MiB publish reque
 
 Use Node.js 24 and npm. Run `npm ci`, `npm test` and `npm audit` in this directory. Tests build the project, then exercise the forms, preview, storage, upload validation, sign-in screens and server access rules. They use isolated fixtures. A real invitation and live sign-in require a configured Netlify project.
 
-To check the site locally, run `npm run build` and serve the generated `docs` folder with a static server, or use the Netlify CLI command `netlify dev` for the application. Keep local configuration in an untracked `.env` using `.env.example` as a template. The GitHub editor only enables its token field on the canonical Pages address at `/johnaubreymwaungulu.github.io/edit/`. Use isolated API fixtures in tests. The Netlify deployment requires Netlify Identity for sign-in.
+To check the site locally, run `npm run build` and serve the generated `docs` folder with a static server, or use the Netlify CLI command `netlify dev` for the application. Keep local configuration in an untracked `.env` using `.env.example` as a template. The GitHub editor only enables its token field at the configured Pages address in the site’s `edit/` directory. Use isolated API fixtures in tests. The Netlify deployment requires Netlify Identity for sign-in.
 
 ## Updating the GitHub editor code
 
-The repository name in `editor/github-site.mjs` sets the GitHub API destination and the Pages path. The owner ID and repository ID protect publishing if a name is reused. After a rename, check the Pages address in GitHub, update the repository name and rebuild.
+The editor supports the account change from `johnaubrey1010` to `johnaubreymwaungulu`. It chooses between those accounts using the exact HTTPS Pages origin. The matching repository becomes a root site under the new login. The repository name in `editor/github-site.mjs` sets the GitHub API destination and the Pages path. The owner ID and repository ID protect publishing if a name is reused. After a rename, check the Pages address in GitHub, update the repository name and rebuild.
 
 The **portfolio-app** branch contains the editable source and tests. **main** holds the deployed GitHub Pages site. After the initial deployment, the current content on **main** is authoritative. The application branch contains the original seed data.
 

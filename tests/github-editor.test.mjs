@@ -104,3 +104,34 @@ test("Invalid, missing and changed photo bytes and invalid PDFs do not reach Git
   await assert.rejects(adapter.saveTogether(initial,"",new Map(),()=>{}), /missing/);
   assert.equal(calls.length,0);
 });
+
+test("The editor follows the account rename only on the approved Pages origins and paths", () => {
+  const oldLogin = "johnaubrey1010";
+  const newLogin = "johnaubreymwaungulu";
+  const oldHome = "https://" + oldLogin + ".github.io/" + newLogin + ".github.io/";
+  const newHome = "https://" + newLogin + ".github.io/";
+  const gate = read("docs/edit/index.html").toString();
+  const script = read("docs/edit/editor.js").toString();
+  for (const [url,login] of [
+    [oldHome + "edit/",oldLogin],
+    [newHome + "edit/",newLogin],
+    [newHome + "edit/?owner=unknown",newLogin],
+    [newHome + "different/edit/",null],
+    ["https://other.github.io/edit/",null],
+    ["https://" + newLogin + ".github.io.example.org/edit/",null],
+  ]) {
+    const {window} = new JSDOM(gate,{url,runScripts:"outside-only"});
+    try {
+      window.eval(script);
+      const find = id => window.document.getElementById(id);
+      assert.equal(find("token").disabled,!login,url);
+      if (login) {
+        assert.equal(find("github-owner").textContent,login);
+        assert.equal(new URL(find("token-setup").href).searchParams.get("target_name"),login);
+        assert.equal(find("site").href,login === newLogin ? newHome : oldHome);
+      }
+    } finally {
+      window.close();
+    }
+  }
+});
