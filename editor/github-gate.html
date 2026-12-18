@@ -1,0 +1,32 @@
+  <main id="access" class="shell">
+    <div class="owner-card">
+      <div class="sign-in">
+        <div class="kicker">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+          Owner access
+        </div>
+        <h1>Edit your portfolio</h1>
+        <p>Update your work, photos and CV on GitHub Pages.</p>
+        <form id="connect" autocomplete="off">
+          <label for="token">Fine-grained GitHub token</label>
+          <input id="token" type="password" required autocomplete="off" autocapitalize="none"
+            autocorrect="off" spellcheck="false" aria-describedby="privacy" disabled>
+          <button class="primary" type="submit" disabled>Open editor
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+          </button>
+          <div id="connection-status" tabindex="-1" role="status"></div>
+          <noscript>Enable JavaScript to open your portfolio editor.</noscript>
+        </form>
+        <p id="privacy">Your token stays in this tab and goes only to GitHub’s API. Never share it or enter your GitHub password here.</p>
+      </div>
+      <div class="guide">
+        <h2>Need a token?</h2>
+        <ol>
+          <li><span>Sign in to GitHub as <strong>johnaubrey1010</strong> and <a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Portfolio+editor&amp;target_name=johnaubrey1010&amp;expires_in=7&amp;contents=write">create a fine-grained token</a>.</span></li>
+          <li><span>Under <strong>Only select repositories</strong>, choose <strong>johnaubrey1010.github.io</strong> only.</span></li>
+          <li><span>Under <strong>Permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>. Leave the other permissions at their defaults.</span></li>
+          <li><span>Choose <strong>Generate token</strong>, copy it and paste it into the editor.</span></li>
+        </ol>
+      </div>
+    </div>
+  </main>

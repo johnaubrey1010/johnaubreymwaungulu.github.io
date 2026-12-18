@@ -42,7 +42,7 @@ function checkSize(width, height) {
 // Accept a single VP8 or VP8L frame, with an optional VP8X canvas and ALPH plane.
 // Enforce exact chunk boundaries and reject all metadata, animation and unknown chunks.
 // This checks the container and image headers, not the compressed pixel stream.
-function checkWebP(bytes) {
+export function checkWebP(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const tag = at => String.fromCharCode(...bytes.subarray(at, at + 4));
   const u24 = at => bytes[at] | bytes[at + 1] << 8 | bytes[at + 2] << 16;

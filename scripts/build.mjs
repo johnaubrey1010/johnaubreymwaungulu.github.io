@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
-import { render } from "../editor/render.mjs";
+import { buildGithub } from "./github-build.mjs";
 import { photoIds } from "../editor/photos.mjs";
 
 process.chdir(fileURLToPath(new URL("..",import.meta.url)));
@@ -11,7 +11,6 @@ const text = path => read(path, "utf8");
 const content = JSON.parse(text("editor/content.json"));
 const cv = "john-aubrey-mwaungulu-cv.pdf";
 const template = text("editor/page.html");
-const snapshot = render(template,content,false,id => "photos/" + id + ".webp");
 
 // Only static resources belong in public. Netlify serves the current HTML, CV
 // and published photos through the function so edits are visible immediately.
@@ -25,9 +24,8 @@ const callback = `if (/^#(?:invite|recovery|confirmation)_token=/.test(location.
 }\n`;
 write("public/portfolio.js",callback + text("source/portfolio.js"));
 
-// The static GitHub Pages version has no authenticated routes or backend.
+// GitHub Pages hosts static assets. Its editor publishes via the GitHub API.
 write("docs/.nojekyll","");
-write("docs/index.html",snapshot);
 copyFileSync("source/portfolio.js","docs/portfolio.js");
 copyFileSync("source/" + cv,"docs/" + cv);
 mkdirSync("docs/photos",{recursive:true});
@@ -52,6 +50,7 @@ const resources = {
   publicAssets:{["/" + cv]:{type:"application/pdf",data:read("source/" + cv).toString("base64")}},
   initialPhotos,
 };
+await buildGithub({shared, template, content, editorHTML:resources.editorHTML, editorCSS:resources.editorCSS});
 await build({
   ...shared,entryPoints:["worker/index.mjs"],format:"esm",outfile:"dist/server/index.js",
   plugins:[{
@@ -64,4 +63,4 @@ await build({
 });
 const server = await import("../dist/server/index.js");
 assert.equal(typeof server.default.fetch,"function");
-console.log("Built the Netlify app and the GitHub Pages snapshot.");
+console.log("Built the Netlify app and the GitHub Pages editor.");

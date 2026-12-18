@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+import { cvPath, githubPage, githubPreview } from "../editor/github-page.mjs";
+import { githubEditor } from "../editor/github-publish.mjs";
+
+const read = path => readFileSync(new URL("../" + path, import.meta.url));
+const template = read("editor/page.html").toString();
+const initial = JSON.parse(read("docs/edit/content.json"));
+const pathFor = id => "photos/" + id + ".webp";
+const toText = bytes => new TextDecoder().decode(bytes);
+
+function fixture() {
+  const calls = [];
+  const paths = new Map(initial.about.photos.map(({id}) => [pathFor(id),read("initial-photos/" + id + ".webp")]));
+  paths.set(cvPath,read("source/" + cvPath));
+  const client = {
+    hasFile:path => paths.has(path),
+    readFile:path => paths.get(path),
+    async publish(files) {
+      calls.push(files);
+      for (const [path, bytes] of files) paths.set(path,bytes);
+      return "a".repeat(40);
+    },
+  };
+  return {calls, paths, adapter:githubEditor(client,template,initial,()=>{})};
+}
+
+test("The public page links to the gated GitHub editor and matches the built site", () => {
+  const html = githubPage(template,initial,pathFor);
+  assert.equal(read("docs/index.html").toString(), html);
+  assert.match(html, /href="\/edit\/"/);
+  const { document } = new JSDOM(read("docs/edit/index.html").toString()).window;
+  const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  assert.match(policy, /connect-src https:\/\/api\.github\.com;/);
+  assert.match(policy, /form-action 'none'/);
+  assert.equal(document.querySelector("#token").type,"password");
+  assert.equal(document.querySelector("#token").name,"");
+  assert.equal(document.querySelector("#token").disabled,true);
+  assert.equal(document.querySelector("#editing").hidden,true);
+  assert.doesNotMatch(document.querySelector("iframe").getAttribute("sandbox"), /allow-same-origin/);
+  const js = read("docs/edit/editor.js").toString();
+  assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|github_pat_[a-zA-Z0-9_]{16}/);
+});
+
+test("Preview resolves site styles, photos and a replacement PDF from the nested editor", () => {
+  const html = githubPreview(template, initial, "blob:temporary", id=>"/"+pathFor(id));
+  const {document} = new JSDOM(html).window;
+  assert.equal(document.querySelector("script").getAttribute("src"), "/portfolio.js");
+  assert.equal(document.querySelector("link[rel=stylesheet]").getAttribute("href"), "/styles.css");
+  assert.equal(document.querySelectorAll('a[href="blob:temporary"]').length, 2);
+  assert.ok([...document.querySelectorAll("img")].every(el=>el.getAttribute("src").startsWith("/")));
+  assert.equal(document.querySelectorAll('a[download="' + cvPath + '"]').length,2);
+  assert.equal(document.querySelector('[href="/edit/"]'),null);
+});
+
+test("A single publication includes long escaped text, CV and referenced photos only", async () => {
+  const { adapter, calls, paths } = fixture();
+  const content = structuredClone(await adapter.load());
+  const caption = 'Lab <script>alert("test")</script>';
+  content.projects[0].body = "Outreach in Malawi. ".repeat(16000) + "Final paragraph.";
+  const photo = content.about.photos[0];
+  const image = await adapter.media.readPhoto(photo.id);
+  paths.delete(pathFor(photo.id));
+  content.profile.photos = [{...photo,caption}];
+  const pdf = Buffer.from(await adapter.readCV()).toString("base64");
+  await adapter.saveTogether(content,pdf,new Map([[photo.id,image],["irrelevant",image]]),()=>{});
+  assert.equal(calls.length,1);
+  assert.deepEqual([...calls[0].keys()].sort(),["edit/content.json","index.html",cvPath,pathFor(photo.id)].sort());
+  const html = toText(calls[0].get("index.html"));
+  assert.ok(html.includes(content.projects[0].body));
+  assert.ok(html.includes("&lt;script&gt;") && !html.includes(caption));
+  assert.deepEqual(JSON.parse(toText(calls[0].get("edit/content.json"))),content);
+  assert.equal(Buffer.from(calls[0].get(cvPath)).toString("base64"),pdf);
+  await adapter.saveTogether(initial,"",new Map(),()=>{});
+  assert.deepEqual([...calls[1].keys()].sort(),["edit/content.json","index.html"]);
+});
+
+test("Invalid, missing and changed photo bytes and invalid PDFs do not reach GitHub", async () => {
+  const {adapter, paths, calls} = fixture();
+  const photo = initial.about.photos[0];
+  await assert.rejects(adapter.saveTogether(initial,"",new Map([[photo.id,new Blob(["tampered"])]]),()=>{}),/photo/);
+  await assert.rejects(adapter.saveTogether(initial,"ZmFrZQ==",new Map(),()=>{}),/PDF/);
+  paths.delete(pathFor(photo.id));
+  await assert.rejects(adapter.saveTogether(initial,"",new Map(),()=>{}), /missing/);
+  assert.equal(calls.length,0);
+});

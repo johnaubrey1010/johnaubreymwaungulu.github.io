@@ -56,28 +56,37 @@ async function upload(id, blob) {
 
 // Draft previews and backups use local image data. Only referenced files are
 // sent on publication. The public route opens after the content save succeeds.
-export function createMedia(busy) {
+export function createMedia(busy, { path = photoPath, readPhoto } = {}) {
   const pending = new Map();
-  const src = id => pending.get(id)?.url ?? photoPath(id);
+  const src = id => pending.get(id)?.url ?? path(id);
   async function add(file) {
     const blob = await prepare(file);
     const id = await photoHash(await blob.arrayBuffer());
     if (!pending.has(id)) pending.set(id,{blob,url:await toDataURL(blob)});
     return id;
   }
+  function changes(content) {
+    const files = new Map();
+    for (const id of photoIds(content)) {
+      if (pending.has(id)) files.set(id, pending.get(id).blob);
+    }
+    return files;
+  }
   async function publish(content, progress) {
-    const ids = [...photoIds(content)].filter(id => pending.has(id));
-    for (const [i,id] of ids.entries()) {
-      progress("Uploading photo " + (i+1) + " of " + ids.length + "…");
-      await upload(id,pending.get(id).blob);
+    const files = changes(content);
+    let count = 0;
+    for (const [id,blob] of files) {
+      progress("Uploading photo " + (++count) + " of " + files.size + "…");
+      await upload(id,blob);
     }
   }
   async function backup(content) {
     const photos = {};
     for (const id of photoIds(content)) {
       let url = pending.get(id)?.url;
+      if (!url && readPhoto) url = await toDataURL(await readPhoto(id));
       if (!url) {
-        const res = await fetch(photoPath(id));
+        const res = await fetch(path(id));
         if (!res.ok) throw Error("Unable to include a photo in your backup. Check your connection and retry.");
         url = await toDataURL(await res.blob());
       }
@@ -108,5 +117,5 @@ export function createMedia(busy) {
     const active = photoIds(content);
     for (const id of pending.keys()) if (!active.has(id)) pending.delete(id);
   }
-  return {src, add, busy, publish, backup, restore, retain, clear:()=>pending.clear()};
+  return {src, add, busy, changes, publish, backup, restore, retain, clear:()=>pending.clear()};
 }

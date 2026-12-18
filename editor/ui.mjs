@@ -40,7 +40,7 @@ export async function startEditor(adapter) {
     bar.inert = locked;
     if (locked) state.textContent = "Preparing photos…";
     else status();
-  });
+  }, adapter.media);
 
   function feedback(message = "", error = false) {
     const area = el("feedback");
@@ -162,7 +162,7 @@ export async function startEditor(adapter) {
     const content = checkedData();
     if (!content) return;
     try {
-      frame.srcdoc = adapter.preview(content,fileUrl,media.src);
+      frame.srcdoc = adapter.preview(content,fileUrl,media.src,pdf);
       viewer.showModal();
     } catch (e) { feedback(e.message,true); }
   };
@@ -221,9 +221,15 @@ export async function startEditor(adapter) {
     const content = checkedData();
     if (!content || !confirm(adapter.confirmation)) return;
     run(adapter.progress,async () => {
-      await media.publish(content,message => { state.textContent = message; });
-      state.textContent = adapter.progress;
-      const message = await adapter.save(content,pdf);
+      const progress = message => { state.textContent = message; };
+      let message;
+      if (adapter.saveTogether) {
+        message = await adapter.saveTogether(content, pdf, media.changes(content), progress, media.src);
+      } else {
+        await media.publish(content, progress);
+        progress(adapter.progress);
+        message = await adapter.save(content,pdf);
+      }
       media.clear();
       if (adapter.needsChanges) {
         original = content;

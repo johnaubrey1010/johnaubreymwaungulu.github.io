@@ -1,0 +1,38 @@
+body:has(#access){padding-bottom:3rem}
+#access{max-width:63rem;padding-top:clamp(2rem,10vh,7rem)}
+.owner-card{display:grid;grid-template-columns:1.14fr 1fr;background:white;border:1px solid #c9dedf;border-radius:1.5rem;overflow:hidden;box-shadow:0 1.2rem 3rem #0b273709}
+.sign-in,.guide{min-width:0;padding:clamp(1.5rem,4.1vw,3.25rem)}
+.sign-in{align-self:center}
+.kicker{display:flex;align-items:center;gap:.48rem;color:#006561;font-weight:750;font-size:.8rem;text-transform:uppercase;letter-spacing:.115em;margin-bottom:.95rem}
+.sign-in h1{font-size:clamp(2.15rem,4vw,3.08rem)}
+.sign-in p{font-size:1.045rem;line-height:1.55;margin:.8rem 0}
+#connect{margin-top:1.65rem;display:grid;min-width:0}
+#connect label{font-size:.97rem;font-weight:700}
+#connect input{min-width:0;width:100%;padding:.85rem 1rem;margin:.38rem 0 1rem;border-radius:.65rem;border:1px solid #879da3}
+#connect button{min-height:3.2rem;display:flex;align-items:center;justify-content:center;gap:.75rem}
+#connection-status:not(:empty){padding:.65rem .85rem;margin-top:1rem;border-radius:.55rem;background:var(--mist);color:#065752}
+#connection-status.error:not(:empty){background:#fff1ed;color:#912519}
+#privacy{font-size:.91rem;margin:1.05rem 0 0}
+.guide{background:#e3f3f0;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
+.guide h2{font-size:2.05rem;margin:0 0 1.5rem}
+.guide ol{display:grid;gap:1.3rem;counter-reset:item;margin:0;padding:0;list-style:none}
+.guide li{display:flex;gap:.88rem;color:#294752;line-height:1.5}
+.guide li::before{counter-increment:item;content:counter(item);flex:none;display:grid;place-content:center;width:1.7rem;height:1.7rem;background:white;border-radius:50%;font-size:.9rem;color:#005953;font-weight:800}
+.guide a{color:#005f5c;text-decoration-thickness:.08em}
+.guide a:hover{color:#003b39}
+.guide strong{color:#102e3e;font-weight:700}
+#deployment{display:inline-block;font-size:.95rem;margin-top:.45rem}
+@media(max-width:800px){
+ #access{max-width:35rem;padding-top:1.5rem}
+ .owner-card{grid-template-columns:minmax(0,1fr);border-radius:1rem}
+ .sign-in,.guide{padding:clamp(1.25rem,5vw,2rem)}
+ .guide h2{font-size:1.8rem;margin-bottom:1rem}
+ .guide ol{gap:1rem}
+ .guide li{font-size:.96rem;gap:.7rem}
+}
+@media(max-width:380px){
+ .identity{font-size:.93rem;letter-spacing:-.04em}
+ .identity img{width:23px}
+ .top .shell{gap:.5rem;font-size:.82rem}
+ .sign-in h1{font-size:2rem}
+}
